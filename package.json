@@ -1,0 +1,8 @@
+{
+  "name": "factory-board-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
