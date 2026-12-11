@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { capitalize, slugify } from "../src/strings.js";
+import { capitalize, slugify, truncate } from "../src/strings.js";
 
 test("capitalize upper-cases the first letter", () => {
   assert.equal(capitalize("farm"), "Farm");
@@ -15,4 +15,26 @@ test("slugify joins lowercase words with a single dash", () => {
 test("slugify returns an empty string when there are no words", () => {
   assert.equal(slugify(""), "");
   assert.equal(slugify(" --!? "), "");
+});
+
+test("truncate preserves text that fits", () => {
+  assert.equal(truncate("", 0), "");
+  assert.equal(truncate(" farm ", 10), " farm ");
+  assert.equal(truncate("a🌱", 2), "a🌱");
+});
+
+test("truncate cuts at the last space that leaves room for the ellipsis", () => {
+  assert.equal(truncate("one two three", 10), "one two…");
+  assert.equal(truncate("one two three", 8), "one two…");
+});
+
+test("truncate cuts a long word without splitting a Unicode code point", () => {
+  assert.equal(truncate("a🌱bcd", 3), "a🌱…");
+  assert.equal(truncate("farm", 1), "…");
+  assert.equal(truncate("farm", 0), "");
+});
+
+test("truncate requires a nonnegative integer limit", () => {
+  assert.throws(() => truncate("farm", -1), RangeError);
+  assert.throws(() => truncate("farm", 1.5), RangeError);
 });
