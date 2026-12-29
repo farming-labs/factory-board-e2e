@@ -11,8 +11,13 @@ export const truncate = (text, max) => {
     throw new RangeError("Use a nonnegative integer for `max`.");
   }
   if (max === 0) return "";
+  if (typeof text === "string" && text.length <= max) return text;
 
-  const characters = [...text];
+  const characters = [];
+  for (const character of text) {
+    characters.push(character);
+    if (characters.length > max) break;
+  }
   if (characters.length <= max) return text;
 
   const lastSpace = characters.lastIndexOf(" ", max - 1);
